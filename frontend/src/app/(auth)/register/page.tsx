@@ -117,8 +117,7 @@ export default function RegisterPage() {
             into progress.
           </h2>
           <p>
-            Take quizzes, complete daily challenges, earn points, and watch your
-            skills grow.
+            Take coding and knowledge quizzes, earn points, and watch your skills grow.
           </p>
         </div>
       </aside>

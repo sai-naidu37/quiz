@@ -1,17 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BarChart3, BookmarkCheck, BrainCircuit, CalendarDays, Flame, LayoutDashboard, LogOut, Search, Settings, Trophy, UserCircle, History } from "lucide-react";
+import { BarChart3, BookmarkCheck, BrainCircuit, Flame, LayoutDashboard, LogOut, Search, Settings, Trophy, UserCircle, History } from "lucide-react";
 import { api } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 
-const links=[{href:"/dashboard",icon:LayoutDashboard,label:"Overview"},{href:"/explore",icon:Search,label:"Explore"},{href:"/explore",icon:BrainCircuit,label:"All Quizzes"},{href:"/daily-challenge",icon:CalendarDays,label:"Daily Challenge"},{href:"/progress",icon:BarChart3,label:"My Progress"},{href:"/completed",icon:BookmarkCheck,label:"Completed Quizzes"},{href:"/history",icon:History,label:"Quiz History"},{href:"/leaderboard",icon:Trophy,label:"Leaderboard"},{href:"/profile",icon:UserCircle,label:"Profile"},{href:"/settings",icon:Settings,label:"Settings"}];
+const links=[{href:"/dashboard",icon:LayoutDashboard,label:"Overview"},{href:"/explore",icon:Search,label:"Explore"},{href:"/explore",icon:BrainCircuit,label:"All Quizzes"},{href:"/progress",icon:BarChart3,label:"My Progress"},{href:"/completed",icon:BookmarkCheck,label:"Completed Quizzes"},{href:"/history",icon:History,label:"Quiz History"},{href:"/leaderboard",icon:Trophy,label:"Leaderboard"},{href:"/profile",icon:UserCircle,label:"Profile"},{href:"/settings",icon:Settings,label:"Settings"}];
 
 export default function Dashboard(){
   const {user,loading,logout}=useAuth();
   const [stats,setStats]=useState<any>(null);
   const [activity,setActivity]=useState<any[]>([]);
-  const [challenge,setChallenge]=useState<any>(null);
   const [progress,setProgress]=useState<any[]>([]);
 
   useEffect(()=>{
@@ -19,13 +18,11 @@ export default function Dashboard(){
     Promise.all([
       api.get("/api/dashboard/stats"),
       api.get("/api/dashboard/activity"),
-      api.get("/api/dashboard/progress"),
-      api.get("/api/challenges/today")
-    ]).then(([a,b,c,d])=>{
+      api.get("/api/dashboard/progress")
+    ]).then(([a,b,c])=>{
       setStats(a.data);
       setActivity(b.data);
       setProgress(c.data);
-      setChallenge(d.data)
     }).catch(()=>{})
   },[loading,user]);
 
@@ -91,15 +88,11 @@ export default function Dashboard(){
             </div>
           </div>
           <div className="activity-card">
-            <h3>Daily challenge</h3>
-            {challenge?<>
-              <div className="tag">{challenge.quiz.category}</div>
-              <h3>{challenge.quiz.title}</h3>
-              <p>{challenge.quiz.difficulty} · {challenge.quiz.durationMinutes} min · {challenge.pointsReward} pts</p>
-              <Link className="btn btn-primary" style={{width:"100%"}} href={`/quizzes/${challenge.quiz.id}?challenge=${challenge.id}`}>
-                {challenge.status==="completed"?"Challenge completed":"Start challenge"}
-              </Link>
-            </>:<p>Loading today’s challenge…</p>}
+            <h3>Coding practice</h3>
+            <p>Build your skills in JavaScript, Python, Java, C++, and C.</p>
+            <Link className="btn btn-primary" style={{width:"100%"}} href="/explore">
+              Explore coding quizzes
+            </Link>
             <div style={{marginTop:18,display:"flex",alignItems:"center",gap:8}}>
               <Flame color="#f59e0b"/>
               <b>{stats?.currentStreak??0} day streak</b>

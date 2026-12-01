@@ -85,8 +85,8 @@ export default function LoginPage() {
             new every day.
           </h2>
           <p>
-            Join thousands of learners improving their knowledge with focused
-            challenges and measurable progress.
+            Join thousands of learners improving their coding knowledge and
+            track measurable progress.
           </p>
         </div>
       </aside>
