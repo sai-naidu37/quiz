@@ -37,7 +37,7 @@ export default function Dashboard(){
           <span>QuizMaster</span>
         </Link>
         {links.map((l,i)=>
-          <Link className={`side-link ${i===0?"active":""}`} href={l.href} target="_blank" rel="noopener noreferrer" key={l.label}>
+          <Link className={`side-link ${i===0?"active":""}`} href={l.href} key={l.label}>
             <l.icon size={18}/>
             <span>{l.label}</span>
           </Link>

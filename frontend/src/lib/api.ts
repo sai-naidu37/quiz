@@ -18,6 +18,10 @@ api.interceptors.request.use((config) => {
 
 export const setAuthToken = (token: string | null) => {
   authToken = token;
+  if (typeof window !== "undefined") {
+    if (token) window.localStorage.setItem("quizmaster_token", token);
+    else window.localStorage.removeItem("quizmaster_token");
+  }
 };
 
 export const getErrorMessage = (error: unknown) => {

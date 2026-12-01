@@ -539,8 +539,7 @@ const quizzes = [
 	},
 ];
 
-async function seed() {
-	await connectDatabase();
+export async function seedQuizzes() {
 	let addedQuizzes = 0;
 	for (const item of quizzes) {
 		if (await Quiz.exists({ slug: item.slug })) continue;
@@ -564,11 +563,18 @@ async function seed() {
 		}
 	}
 	console.log(`Added ${addedQuizzes} quizzes; ${quizzes.length - addedQuizzes} already existed.`);
+}
+
+async function seed() {
+	await connectDatabase();
+	await seedQuizzes();
 	await mongoose.disconnect();
 }
 
-seed().catch(async (error) => {
-	console.error(error);
-	await mongoose.disconnect();
-	process.exit(1);
-});
+if (require.main === module) {
+	seed().catch(async (error) => {
+		console.error(error);
+		await mongoose.disconnect();
+		process.exit(1);
+	});
+}

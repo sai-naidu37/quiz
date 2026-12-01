@@ -15,8 +15,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     catch { setUser(null); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void refresh(); }, []);
-  const logout = async () => { await api.post("/api/auth/logout"); setAuthToken(null); setUser(null); window.location.href = "/"; };
+  useEffect(() => {
+    setAuthToken(window.localStorage.getItem("quizmaster_token"));
+    void refresh();
+  }, []);
+  const logout = async () => {
+    try { await api.post("/api/auth/logout"); }
+    finally { setAuthToken(null); setUser(null); window.location.href = "/"; }
+  };
   return <AuthContext.Provider value={{ user, loading, refresh, setUser, logout }}>{children}</AuthContext.Provider>;
 }
 

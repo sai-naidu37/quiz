@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { app } from "./app";
 import { connectDatabase } from "./config/database";
+import { seedQuizzes } from "./seed";
 
 const port = Number(process.env.PORT || 4000);
 
@@ -13,6 +14,7 @@ async function start() {
     await connectDatabase();
 
     console.log("MongoDB connected successfully");
+    await seedQuizzes();
 
     app.listen(port, "0.0.0.0", () => {
       console.log(`QuizMaster API listening on port ${port}`);
