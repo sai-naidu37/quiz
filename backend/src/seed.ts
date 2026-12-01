@@ -565,6 +565,18 @@ export async function seedQuizzes() {
 	console.log(`Added ${addedQuizzes} quizzes; ${quizzes.length - addedQuizzes} already existed.`);
 }
 
+let emptyCatalogSeed: Promise<void> | undefined;
+
+export async function ensureQuizzesSeeded() {
+	if (await Quiz.exists({ published: true })) return;
+	if (!emptyCatalogSeed) {
+		emptyCatalogSeed = seedQuizzes().finally(() => {
+			emptyCatalogSeed = undefined;
+		});
+	}
+	await emptyCatalogSeed;
+}
+
 async function seed() {
 	await connectDatabase();
 	await seedQuizzes();

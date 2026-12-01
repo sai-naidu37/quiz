@@ -14,6 +14,7 @@ import { ProfileService } from "./services/profileService";
 import { requireAuth, requireAdmin } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
 import { ApiError } from "./utils/ApiError";
+import { ensureQuizzesSeeded } from "./seed";
 
 export const app = express();
 const auth = new AuthService();
@@ -72,6 +73,7 @@ app.get("/api/auth/me", requireAuth, async (req, res, next) => { try { res.json(
 
 app.get("/api/quizzes", async (req, res, next) => {
   try {
+    await ensureQuizzesSeeded();
     res.json(await quizzes.list({ search: String(req.query.search ?? ""), category: req.query.category ? String(req.query.category) : undefined, difficulty: req.query.difficulty ? String(req.query.difficulty) : undefined, sort: String(req.query.sort ?? "popular") as any }));
   } catch (error) { next(error); }
 });
