@@ -1,5 +1,7 @@
 import axios from "axios";
 
+let authToken: string | null = null;
+
 export const api = axios.create({
   baseURL:
     process.env.NEXT_PUBLIC_API_URL ??
@@ -8,6 +10,15 @@ export const api = axios.create({
       : "http://localhost:4000"),
   withCredentials: true,
 });
+
+api.interceptors.request.use((config) => {
+  if (authToken) config.headers.Authorization = `Bearer ${authToken}`;
+  return config;
+});
+
+export const setAuthToken = (token: string | null) => {
+  authToken = token;
+};
 
 export const getErrorMessage = (error: unknown) => {
   if (axios.isAxiosError(error)) {

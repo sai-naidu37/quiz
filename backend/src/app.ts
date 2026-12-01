@@ -25,8 +25,15 @@ const leaderboard = new LeaderboardService();
 const profiles = new ProfileService();
 
 app.use(helmet());
-const frontendOrigin = process.env.FRONTEND_URL?.trim().replace(/\/+$/, "") || "https://quiz-mocha-phi.vercel.app";
-app.use(cors({ origin: frontendOrigin, credentials: true }));
+const allowedOrigins = (process.env.FRONTEND_URL?.split(",").map((origin) => origin.trim().replace(/\/+$/, "")).filter(Boolean) ?? [])
+  .concat(["http://localhost:3000", "https://quiz-mocha-phi.vercel.app"]);
+app.use(cors({
+  credentials: true,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    callback(new ApiError(403, "Origin is not allowed."));
+  },
+}));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
@@ -49,7 +56,7 @@ app.post("/api/auth/register", async (req, res, next) => {
     if (input.confirmPassword && input.confirmPassword !== input.password) throw new ApiError(400, "Passwords do not match.");
     const result = await auth.register(input);
     cookie(result.token, res);
-    res.status(201).json({ user: result.user });
+    res.status(201).json({ user: result.user, token: result.token });
   } catch (error) { next(error); }
 });
 app.post("/api/auth/login", async (req, res, next) => {
@@ -57,7 +64,7 @@ app.post("/api/auth/login", async (req, res, next) => {
     const input = parse(z.object({ email: z.email(), password: z.string().min(1) }), req.body);
     const result = await auth.login(input);
     cookie(result.token, res);
-    res.json({ user: result.user });
+    res.json({ user: result.user, token: result.token });
   } catch (error) { next(error); }
 });
 app.post("/api/auth/logout", (_req, res) => res.clearCookie("quizmaster_token", { path: "/" }).json({ message: "Signed out." }));

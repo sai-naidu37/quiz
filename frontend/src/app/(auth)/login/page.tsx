@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BrainCircuit } from "lucide-react";
-import { api, getErrorMessage } from "../../../lib/api";
+import { api, getErrorMessage, setAuthToken } from "../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
 export default function LoginPage() {
   const router = useRouter();
-  const { refresh } = useAuth();
+  const { refresh, setUser } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,7 +32,9 @@ export default function LoginPage() {
             setLoading(true);
             setError("");
             try {
-              await api.post("/api/auth/login", { email, password });
+              const { data } = await api.post("/api/auth/login", { email, password });
+              setAuthToken(data.token ?? null);
+              setUser(data.user);
               await refresh();
               router.push("/dashboard");
             } catch (err) {

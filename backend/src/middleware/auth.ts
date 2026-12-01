@@ -14,7 +14,9 @@ declare global {
 
 export const requireAuth: RequestHandler = async (request, _response, next) => {
   try {
-    const token = request.cookies?.quizmaster_token as string | undefined;
+    const authorization = request.get("authorization");
+    const bearerToken = authorization?.startsWith("Bearer ") ? authorization.slice(7).trim() : undefined;
+    const token = (request.cookies?.quizmaster_token as string | undefined) ?? bearerToken;
     if (!token) throw new ApiError(401, "Please sign in to continue.");
     const secret = process.env.JWT_SECRET;
     if (!secret) throw new ApiError(500, "Authentication is not configured.");

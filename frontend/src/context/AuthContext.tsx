@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api } from "../lib/api";
+import { api, setAuthToken } from "../lib/api";
 
 export type PublicUser = { id: string; username: string; email: string; role: "user" | "admin"; totalPoints: number; currentStreak: number; longestStreak: number };
-type AuthContextValue = { user: PublicUser | null; loading: boolean; refresh: () => Promise<void>; logout: () => Promise<void> };
+type AuthContextValue = { user: PublicUser | null; loading: boolean; refresh: () => Promise<void>; setUser: (user: PublicUser | null) => void; logout: () => Promise<void> };
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -16,8 +16,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     finally { setLoading(false); }
   };
   useEffect(() => { void refresh(); }, []);
-  const logout = async () => { await api.post("/api/auth/logout"); setUser(null); window.location.href = "/"; };
-  return <AuthContext.Provider value={{ user, loading, refresh, logout }}>{children}</AuthContext.Provider>;
+  const logout = async () => { await api.post("/api/auth/logout"); setAuthToken(null); setUser(null); window.location.href = "/"; };
+  return <AuthContext.Provider value={{ user, loading, refresh, setUser, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
